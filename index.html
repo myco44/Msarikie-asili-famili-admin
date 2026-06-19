@@ -1,0 +1,1367 @@
+<!DOCTYPE html>
+<html lang="sw" class="h-full bg-slate-100">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Familia ya Msarikie App (Viongozi)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Jitsi Meet API SDK for Video Calls -->
+    <script src="https://meet.jit.si/external_api.js"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        msarikie: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            200: '#bbf7d0',
+                            800: '#166534',
+                            850: '#155e2f',
+                            900: '#14532d',
+                            950: '#052e16',
+                        },
+                        amberCustom: {
+                            500: '#f59e0b',
+                            600: '#d97706',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            -webkit-tap-highlight-color: transparent;
+            font-family: 'Inter', sans-serif;
+        }
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="h-full text-slate-800 flex flex-col antialiased pb-12">
+
+    <!-- HEADER NAVIGATION -->
+    <header class="bg-msarikie-950 text-white sticky top-0 z-40 shadow-md px-4 py-3 flex items-center justify-between">
+        <div class="flex items-center space-x-3">
+            <div class="bg-white/10 p-2 rounded-lg">
+                <i class="fa-solid fa-shield-halved text-amberCustom-500 text-xl"></i>
+            </div>
+            <div>
+                <h1 class="text-base font-black leading-none tracking-tight">KAVISHE ADMIN PANEL</h1>
+                <p class="text-[9px] text-emerald-300 mt-0.5 uppercase tracking-wider font-semibold">Uongozi Msarikie</p>
+            </div>
+        </div>
+        
+        <div class="flex items-center space-x-2">
+            <!-- Active Badge -->
+            <div id="active-role-badge" class="hidden bg-amberCustom-500 text-slate-950 px-2 py-1 rounded text-[10px] font-black items-center space-x-1 animate-pulse">
+                <i class="fa-solid fa-crown"></i>
+                <span id="active-role-text">Mwenyekiti</span>
+            </div>
+            <button id="btn-logout" onclick="logoutAdmin()" class="hidden bg-red-600 hover:bg-red-700 text-white text-[11px] px-2.5 py-1.5 rounded-lg font-bold transition flex items-center space-x-1">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span>Toka</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="flex-1 overflow-y-auto pb-12 p-4 max-w-md mx-auto w-full">
+        
+        <!-- SECURE PIN LOGIN CONTAINER -->
+        <div id="login-gate" class="bg-white rounded-3xl p-6 shadow-xl border border-slate-200 mt-8 space-y-4">
+            <div class="text-center space-y-2">
+                <div class="bg-slate-100 h-16 w-16 rounded-full flex items-center justify-center mx-auto text-msarikie-900">
+                    <i class="fa-solid fa-lock text-3xl"></i>
+                </div>
+                <h2 class="text-sm font-black uppercase text-slate-900">Ingia kama Kiongozi</h2>
+                <p class="text-[11px] text-slate-500 leading-relaxed">Teua nafasi yako na uweke PIN yako ili kufungua jopo la kazi.</p>
+            </div>
+            
+            <div class="space-y-3 text-left">
+                <div>
+                    <label class="block text-[9px] text-slate-400 uppercase font-black mb-1">Nafasi</label>
+                    <select id="login-role-select" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-msarikie-600">
+                        <option value="mwenyekiti">Mwenyekiti</option>
+                        <option value="katibu">Katibu</option>
+                        <option value="mwekahazina">Mweka Hazina</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[9px] text-slate-400 uppercase font-black mb-1">PIN yako ya Siri</label>
+                    <input type="password" id="login-pin-input" pattern="[0-9]*" inputmode="numeric" placeholder="Namba za siri" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-center font-bold tracking-widest focus:outline-none">
+                </div>
+                <div id="login-error" class="hidden text-xs text-red-600 text-center bg-red-50 py-2 rounded-lg font-medium">
+                    PIN si sahihi! Jaribu tena.
+                </div>
+                <button onclick="processLogin()" class="w-full bg-msarikie-850 hover:bg-msarikie-900 text-white text-xs py-3.5 rounded-xl font-bold uppercase transition shadow-md">
+                    Ingia Kazi
+                </button>
+            </div>
+        </div>
+
+        <!-- COOPERATIVE PIN RESET APPROVAL BANNER (Democratic Security Check) -->
+        <div id="pin-approval-banner" class="hidden bg-red-50 border-2 border-red-500 rounded-xl p-3.5 mb-5 shadow-sm flex-col space-y-2 mt-4">
+            <div class="flex items-start space-x-3">
+                <div class="bg-red-100 p-2 rounded-full text-red-600">
+                    <i class="fa-solid fa-triangle-exclamation text-sm"></i>
+                </div>
+                <div class="flex-1">
+                    <h4 class="text-xs font-black text-red-950 uppercase">Ombi la Kubadili PIN ya Siri!</h4>
+                    <p class="text-[11px] text-red-800 mt-0.5 leading-relaxed">
+                        Mwenyekiti ameomba kubadilisha PIN ya siri ya jopo la <strong id="reset-target-role">Kiongozi</strong>. Je, unaruhusu mabadiliko haya? 
+                        (Inahitaji idhini kutoka kwa kiongozi mwingine tofauti na anaebadilishiwa).
+                    </p>
+                </div>
+            </div>
+            <div class="flex space-x-2 justify-end">
+                <button onclick="rejectPinChange()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 text-[10px] font-bold px-3 py-1.5 rounded transition">Kataa</button>
+                <button onclick="approvePinChange()" class="bg-red-600 hover:bg-red-700 text-white text-[10px] font-bold px-4 py-1.5 rounded transition">Ninakubali</button>
+            </div>
+        </div>
+
+        <!-- ACTIVE DASHBOARDS -->
+        <section id="section-admin-panels" class="hidden space-y-6 mt-4">
+            
+            <!-- A. MWENYEKITI DASHBOARD -->
+            <div id="panel-mwenyekiti" class="hidden bg-white rounded-2xl shadow-md border-2 border-amber-500 overflow-hidden">
+                <div class="bg-gradient-to-r from-amber-600 to-amber-700 text-white px-4 py-3 flex items-center justify-between">
+                    <div class="flex items-center space-x-2">
+                        <i class="fa-solid fa-crown text-lg"></i>
+                        <h2 class="font-black text-xs uppercase tracking-wide">JOPO LA MWENYEKITI</h2>
+                    </div>
+                </div>
+                
+                <div class="p-4 space-y-4">
+                    <!-- Configurator for Registration / Monthly Amounts -->
+                    <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2.5">
+                        <h3 class="text-xs font-black text-slate-800 uppercase tracking-wide"><i class="fa-solid fa-coins mr-1 text-slate-500"></i> Usanidi wa Viwango vya Pesa</h3>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-[8px] text-slate-400 font-bold uppercase mb-0.5">Ada ya Kujiandikisha</label>
+                                <input type="number" id="inp-config-reg" class="w-full border border-slate-200 rounded p-1.5 text-xs text-center font-bold" placeholder="Ada ya usajili">
+                            </div>
+                            <div>
+                                <label class="block text-[8px] text-slate-400 font-bold uppercase mb-0.5">Ada ya kila Mwezi</label>
+                                <input type="number" id="inp-config-monthly" class="w-full border border-slate-200 rounded p-1.5 text-xs text-center font-bold" placeholder="Ada ya mwezi">
+                            </div>
+                        </div>
+                        <button onclick="saveCooperativeConfigFees()" class="w-full bg-slate-800 hover:bg-slate-900 text-white text-xs py-2 rounded-lg font-bold transition">Sasisha Viwango</button>
+                    </div>
+
+                    <!-- Announcement Form -->
+                    <div class="bg-amber-50/50 p-3.5 rounded-xl border border-amber-200/60">
+                        <h3 class="text-xs font-black text-amber-900 uppercase tracking-wide mb-2"><i class="fa-solid fa-bullhorn mr-1.5 text-amber-600"></i> Toa Tamko la Mwenyekiti</h3>
+                        <textarea id="inp-chair-announcement" rows="2" placeholder="Ujumbe utakaotokea juu kabisa ya app kwa wote..." class="w-full border border-amber-200 rounded-lg p-2 text-xs focus:outline-none"></textarea>
+                        <div class="flex justify-between items-center mt-2">
+                            <button onclick="clearChairmanAnnouncement()" class="text-amber-800 text-[11px] font-bold hover:underline">Futa Tamko la Sasa</button>
+                            <button onclick="saveChairmanAnnouncement()" class="bg-amber-600 hover:bg-amber-700 text-white text-xs px-3.5 py-1.5 rounded-md font-bold transition">Toa Tamko</button>
+                        </div>
+                    </div>
+
+                    <!-- Constitution Editor -->
+                    <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2">
+                        <label class="block text-xs font-black text-amber-950 uppercase mb-1"><i class="fa-solid fa-pen mr-1"></i> Katiba na Masharti ya Kikundi</label>
+                        <textarea id="inp-constitution-text" rows="8" placeholder="Andika au bandika katiba yote hapa kwa urefu..." class="w-full border border-slate-200 rounded-xl p-2.5 text-xs focus:outline-none"></textarea>
+                        <div class="flex space-x-2">
+                            <button onclick="saveConstitution()" class="flex-1 bg-amber-600 hover:bg-amber-700 text-white text-xs py-2 rounded-xl font-bold transition">Hifadhi Katiba</button>
+                            <button onclick="clearConstitution()" class="bg-red-600 hover:bg-red-700 text-white text-xs px-3 rounded-xl font-bold transition" title="Futa katiba yote"><i class="fa-solid fa-trash-can"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- Member Management (Delete Members) -->
+                    <div class="bg-red-50/30 p-3.5 rounded-xl border border-red-200/50 space-y-2">
+                        <h3 class="text-xs font-black text-red-950 uppercase tracking-wide"><i class="fa-solid fa-user-minus mr-1.5 text-red-700"></i> Ondoa/Futa Wanachama</h3>
+                        <div class="max-h-40 overflow-y-auto divide-y divide-red-100 bg-white rounded-lg border border-red-100 hide-scrollbar" id="chair-member-delete-list">
+                            <!-- List populated dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- Settings & PINs Management -->
+                    <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-3">
+                        <h3 class="text-xs font-black text-slate-800 uppercase tracking-wide"><i class="fa-solid fa-key mr-1.5 text-slate-500"></i> Usimamizi wa PINs</h3>
+                        
+                        <!-- Change Own PIN -->
+                        <div class="bg-white p-3 rounded-lg border border-slate-150">
+                            <label class="block text-[9px] text-slate-500 uppercase font-bold mb-1">PIN Yako Mpya (Mwenyekiti)</label>
+                            <div class="flex space-x-2">
+                                <input type="password" id="pin-chair-own-edit" class="flex-1 border border-slate-200 rounded p-1.5 text-xs text-center font-bold" placeholder="PIN Mpya">
+                                <button onclick="updateLeaderOwnPIN('mwenyekiti', 'pin-chair-own-edit')" class="bg-slate-800 hover:bg-slate-900 text-white text-xs px-3 rounded font-bold">Hifadhi</button>
+                            </div>
+                        </div>
+
+                        <!-- Request Change other leader PIN (Cooperative Reset) -->
+                        <div class="bg-white p-3 rounded-lg border border-slate-150 space-y-2">
+                            <label class="block text-[9px] text-red-800 uppercase font-extrabold">Omba Kubadili PIN ya Kiongozi Mwingine</label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <select id="pin-request-target-role" class="border border-slate-200 rounded text-xs p-1">
+                                    <option value="katibu">Katibu</option>
+                                    <option value="mwekahazina">Mweka Hazina</option>
+                                </select>
+                                <input type="password" id="pin-request-new-value" placeholder="PIN mpya" class="border border-slate-200 rounded text-xs p-1 text-center font-bold">
+                            </div>
+                            <button onclick="sendLeaderPINResetRequest()" class="w-full bg-red-600 hover:bg-red-700 text-white text-xs py-1.5 rounded font-bold">Tuma Ombi la Kuidhinishwa</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- B. KATIBU DASHBOARD -->
+            <div id="panel-katibu" class="hidden bg-white rounded-2xl shadow-md border-2 border-emerald-600 overflow-hidden">
+                <div class="bg-gradient-to-r from-emerald-700 to-emerald-800 text-white px-4 py-3 flex items-center justify-between">
+                    <div class="flex items-center space-x-2">
+                        <i class="fa-solid fa-pen-to-square text-lg"></i>
+                        <h2 class="font-black text-xs uppercase tracking-wide">JOPO LA KATIBU</h2>
+                    </div>
+                </div>
+                
+                <div class="p-4 space-y-4">
+                    <!-- Live Meeting Activator (Video Room Control) -->
+                    <div class="bg-red-50 border border-red-200 rounded-xl p-3.5 space-y-2.5">
+                        <h3 class="text-xs font-black text-red-900 uppercase"><i class="fa-solid fa-video mr-1 text-red-600"></i> Ratibu Kikao cha Live (Video Call)</h3>
+                        <div class="space-y-1.5">
+                            <input type="text" id="inp-meeting-subject" placeholder="Agenda ya kikao (mfano: Kikao cha Bajeti)" class="w-full border border-red-200 p-2 rounded text-xs">
+                        </div>
+                        <div class="flex space-x-2">
+                            <button onclick="startLiveMeeting()" class="flex-1 bg-red-600 hover:bg-red-700 text-white text-xs py-2 rounded font-bold">Anzisha Kikao Live</button>
+                            <button onclick="endLiveMeeting()" class="bg-slate-800 hover:bg-slate-950 text-white text-xs px-3 rounded font-bold">Funga Kikao</button>
+                        </div>
+                    </div>
+
+                    <!-- Declare New Funeral -->
+                    <div class="bg-emerald-50/50 p-3.5 rounded-xl border border-emerald-200/60">
+                        <h3 class="text-xs font-black text-emerald-900 uppercase tracking-wide mb-2"><i class="fa-solid fa-skull mr-1.5 text-emerald-700"></i> Tangaza Msiba Mpya</h3>
+                        <div class="space-y-2">
+                            <input type="text" id="inp-fun-member" placeholder="Jina la Mwanachama aliyefiwa" class="w-full border border-emerald-200 rounded-lg p-2 text-xs focus:outline-none">
+                            <input type="text" id="inp-fun-deceased" placeholder="Uhusiano (Baba Mzazi n.k.)" class="w-full border border-emerald-200 rounded-lg p-2 text-xs focus:outline-none">
+                            <input type="text" id="inp-fun-location" placeholder="Eneo la Msiba / Maziko" class="w-full border border-emerald-200 rounded-lg p-2 text-xs focus:outline-none">
+                            <div class="grid grid-cols-2 gap-2">
+                                <input type="number" id="inp-fun-contribution" placeholder="Mchango (TZS)" class="w-full border border-emerald-200 rounded-lg p-2 text-xs focus:outline-none">
+                                <input type="date" id="inp-fun-date" class="w-full border border-emerald-200 rounded-lg p-2 text-xs focus:outline-none">
+                            </div>
+                        </div>
+                        <div class="flex flex-col space-y-2 mt-3 pt-2 border-t border-emerald-100">
+                            <button onclick="publishNewFuneral()" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white text-xs py-2.5 rounded-md font-bold transition">Tangaza Msiba</button>
+                            <div class="flex space-x-2 pt-1">
+                                <button onclick="archiveCurrentFuneral()" class="flex-1 bg-amber-600 hover:bg-amber-700 text-white text-[10px] py-1.5 rounded font-bold transition"><i class="fa-solid fa-box-archive mr-1"></i> Maliza Msiba</button>
+                                <button onclick="deleteFuneralMaster()" class="bg-red-600 hover:bg-red-700 text-white text-[10px] px-3 py-1.5 rounded font-bold transition"><i class="fa-solid fa-trash-can"></i> Futa</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Minutes of Meetings Creator -->
+                    <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2">
+                        <h3 class="text-xs font-black text-slate-800 uppercase tracking-wide mb-1"><i class="fa-solid fa-folder-plus mr-1 text-slate-500"></i> Rekodi Muhtasari wa Vikao</h3>
+                        <input type="text" id="inp-min-title" placeholder="Kichwa cha Kikao" class="w-full border border-slate-200 p-2 rounded text-xs">
+                        <textarea id="inp-min-content" rows="3" placeholder="Muhtasari na Maazimio..." class="w-full border border-slate-200 p-2 rounded text-xs"></textarea>
+                        <input type="date" id="inp-min-date" class="w-full border border-slate-200 p-2 rounded text-xs">
+                        <button onclick="saveMeetingMinutes()" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white text-xs py-2 rounded font-bold">Hifadhi Vikao</button>
+                    </div>
+
+                    <!-- Add New Member -->
+                    <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                        <h3 class="text-xs font-black text-slate-800 uppercase tracking-wide mb-2"><i class="fa-solid fa-user-plus mr-1.5 text-slate-500"></i> Sajili Mwanachama Mpya</h3>
+                        <div class="space-y-2">
+                            <input type="text" id="inp-mem-name" placeholder="Jina Kamili la Mwanachama" class="w-full border border-slate-200 rounded-lg p-2 text-xs focus:outline-none">
+                            <input type="tel" id="inp-mem-phone" placeholder="Namba ya Simu (07xxxxxxxx)" class="w-full border border-slate-200 rounded-lg p-2 text-xs focus:outline-none">
+                        </div>
+                        <button onclick="registerNewMember()" class="w-full bg-slate-700 hover:bg-slate-800 text-white text-xs py-2.5 rounded-lg font-bold mt-2.5 transition">Sajili Kwenye Familia</button>
+                    </div>
+
+                    <!-- Own PIN change -->
+                    <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                        <h3 class="text-xs font-black text-slate-800 uppercase tracking-wide mb-1.5"><i class="fa-solid fa-key mr-1.5 text-slate-500"></i> Badilisha PIN Yako (Katibu)</h3>
+                        <div class="flex space-x-2">
+                            <input type="password" id="pin-sec-own-edit" class="flex-1 border border-slate-200 rounded p-1.5 text-xs text-center font-bold" placeholder="PIN Mpya">
+                            <button onclick="updateLeaderOwnPIN('katibu', 'pin-sec-own-edit')" class="bg-slate-700 hover:bg-slate-800 text-white text-xs px-3 rounded font-bold">Hifadhi</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- C. MWEKA HAZINA DASHBOARD (FINANCE EXPERT) -->
+            <div id="panel-mwekahazina" class="hidden bg-white rounded-2xl shadow-md border-2 border-blue-600 overflow-hidden">
+                <div class="bg-gradient-to-r from-blue-700 to-blue-800 text-white px-4 py-3 flex items-center justify-between">
+                    <div class="flex items-center space-x-2">
+                        <i class="fa-solid fa-sack-dollar text-lg"></i>
+                        <h2 class="font-black text-xs uppercase tracking-wide">JOPO LA MWEKA HAZINA</h2>
+                    </div>
+                </div>
+                
+                <div class="p-4 space-y-4">
+                    <!-- INCOME & EXPENDITURES MANAGER -->
+                    <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-3">
+                        <h3 class="text-xs font-black text-slate-800 uppercase tracking-wide"><i class="fa-solid fa-file-invoice-dollar mr-1.5 text-blue-700"></i> Mapato &amp; Matumizi ya Familia</h3>
+                        
+                        <div class="grid grid-cols-2 gap-2 text-[10px] font-bold">
+                            <button onclick="setLedgerEntryType('income')" id="btn-ledger-type-income" class="bg-blue-700 text-white p-1.5 rounded text-center">Rekodi Mapato</button>
+                            <button onclick="setLedgerEntryType('expense')" id="btn-ledger-type-expense" class="bg-slate-200 text-slate-800 p-1.5 rounded text-center">Rekodi Matumizi</button>
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <input type="text" id="inp-ledger-title" placeholder="Maelezo (mfano: Mchango wa M-Koba Juni)" class="w-full border border-slate-200 p-1.5 rounded text-xs">
+                            <input type="number" id="inp-ledger-amount" placeholder="Kiwango cha Fedha (TZS)" class="w-full border border-slate-200 p-1.5 rounded text-xs">
+                            <input type="date" id="inp-ledger-date" class="w-full border border-slate-200 p-1.5 rounded text-xs">
+                        </div>
+                        <button onclick="addFinanceLedgerEntry()" class="w-full bg-slate-800 hover:bg-slate-900 text-white text-xs py-2 rounded font-bold">Hifadhi Muamala</button>
+
+                        <div class="border-t border-slate-200 pt-2 space-y-1">
+                            <span class="block text-[8px] font-black uppercase text-slate-400">Historia ya Matumizi &amp; Mapato</span>
+                            <div class="max-h-40 overflow-y-auto divide-y divide-slate-100 bg-white border border-slate-100 rounded-lg hide-scrollbar" id="admin-finance-list">
+                                <!-- List populated dynamically -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Toggle Payments Verification Mode -->
+                    <div class="bg-blue-50/50 p-3.5 rounded-xl border border-blue-200/60 space-y-2">
+                        <h3 class="text-xs font-black text-blue-900 uppercase tracking-wide"><i class="fa-solid fa-clipboard-check mr-1.5 text-blue-700"></i> Thibitisha Ada/Michango</h3>
+                        
+                        <div class="grid grid-cols-3 gap-1.5 text-[10px] font-bold">
+                            <button onclick="setTreasurerActionType('funeral')" id="btn-treasurer-mode-funeral" class="bg-blue-700 text-white p-1.5 rounded text-center">Msiba</button>
+                            <button onclick="setTreasurerActionType('monthly')" id="btn-treasurer-mode-monthly" class="bg-slate-200 text-slate-800 p-1.5 rounded text-center">Mfuko (Mwezi)</button>
+                            <button onclick="setTreasurerActionType('registration')" id="btn-treasurer-mode-registration" class="bg-slate-200 text-slate-800 p-1.5 rounded text-center">Usajili</button>
+                        </div>
+
+                        <!-- Current Month Selector (if monthly) -->
+                        <div id="treasurer-monthly-picker-container" class="hidden flex items-center space-x-2 pt-1">
+                            <label class="text-[10px] font-bold text-slate-500">Chagua Mwezi:</label>
+                            <select id="monthly-picker" onchange="loadMonthlyPickerValue()" class="bg-slate-100 border-none text-[11px] font-bold p-1 rounded focus:outline-none text-slate-700">
+                                <option value="Januari-2026">Jan 2026</option>
+                                <option value="Februari-2026">Feb 2026</option>
+                                <option value="Machi-2026">Mar 2026</option>
+                                <option value="Aprili-2026">Apr 2026</option>
+                                <option value="Mei-2026">Mei 2026</option>
+                                <option value="Juni-2026" selected>Jun 2026</option>
+                                <option value="Julai-2026">Jul 2026</option>
+                                <option value="Agosti-2026">Ago 2026</option>
+                                <option value="Septemba-2026">Sep 2026</option>
+                                <option value="Oktoba-2026">Okt 2026</option>
+                                <option value="Novemba-2026">Nov 2026</option>
+                                <option value="Desemba-2026">Des 2026</option>
+                            </select>
+                        </div>
+
+                        <div class="max-h-56 overflow-y-auto border border-blue-100 rounded-lg bg-white divide-y divide-slate-100 hide-scrollbar" id="treasurer-verify-list">
+                            <p class="text-center text-xs py-4 text-slate-400">Pakia orodha...</p>
+                        </div>
+                    </div>
+
+                    <!-- Payment Information Details Setup -->
+                    <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                        <h3 class="text-xs font-black text-slate-800 uppercase tracking-wide mb-2"><i class="fa-solid fa-mobile-screen mr-1.5 text-slate-500"></i> Namba za Malipo</h3>
+                        <div class="space-y-2">
+                            <input type="text" id="inp-pay-mpesa" placeholder="M-Pesa (na Jina)" class="w-full border border-slate-200 rounded-lg p-2 text-xs focus:outline-none">
+                            <input type="text" id="inp-pay-tigopesa" placeholder="Tigo Pesa (na Jina)" class="w-full border border-slate-200 rounded-lg p-2 text-xs focus:outline-none">
+                            <input type="text" id="inp-pay-airtelmoney" placeholder="Airtel Money (na Jina)" class="w-full border border-slate-200 rounded-lg p-2 text-xs focus:outline-none">
+                        </div>
+                        <div class="flex space-x-2 mt-2.5">
+                            <button onclick="updatePaymentDetails()" class="flex-1 bg-slate-700 hover:bg-slate-800 text-white text-xs py-2.5 rounded-lg font-bold transition">Sasisha Namba</button>
+                            <button onclick="clearPaymentDetails()" class="bg-red-600 hover:bg-red-700 text-white text-xs px-4 py-2.5 rounded-lg font-bold transition" title="Futa namba zote"><i class="fa-solid fa-trash-can"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- Own PIN change -->
+                    <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                        <h3 class="text-xs font-black text-slate-800 uppercase tracking-wide mb-1.5"><i class="fa-solid fa-key mr-1.5 text-slate-500"></i> Badilisha PIN Yako (Mweka Hazina)</h3>
+                        <div class="flex space-x-2">
+                            <input type="password" id="pin-treas-own-edit" class="flex-1 border border-slate-200 rounded p-1.5 text-xs text-center font-bold" placeholder="PIN Mpya">
+                            <button onclick="updateLeaderOwnPIN('mwekahazina', 'pin-treas-own-edit')" class="bg-slate-700 hover:bg-slate-800 text-white text-xs px-3 rounded font-bold">Hifadhi</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- D. SECURE LEADERS CHAT ROOM -->
+            <div id="panel-leaders-chat" class="bg-white rounded-2xl shadow-md border-2 border-slate-800 overflow-hidden mt-6">
+                <div class="bg-slate-800 text-white px-4 py-3 flex items-center justify-between">
+                    <h3 class="font-black text-xs uppercase tracking-wide"><i class="fa-solid fa-comments text-amberCustom-500 mr-2"></i> Chat Maalum ya Viongozi</h3>
+                    <span class="bg-white/10 text-[9px] px-2 py-0.5 rounded font-bold">Siri Pekee</span>
+                </div>
+                <div class="p-3 bg-slate-50">
+                    <div id="leaders-messages-container" class="h-44 overflow-y-auto space-y-2 p-2 border border-slate-200 rounded-xl bg-white flex flex-col hide-scrollbar">
+                        <!-- Private leaders conversations -->
+                    </div>
+                    <div class="mt-2 flex space-x-2">
+                        <input type="text" id="leaders-chat-input" onkeydown="handleLeadersChatSubmit(event)" placeholder="Ujumbe wa siri kwa viongozi..." class="flex-1 border border-slate-200 p-2 text-xs rounded-full bg-white">
+                        <button onclick="sendLeadersChatMessage()" class="bg-slate-800 text-white p-2 rounded-full h-8 w-8 flex items-center justify-center"><i class="fa-solid fa-paper-plane text-xs"></i></button>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- SYSTEM TOAST -->
+    <div id="toast-message" class="hidden fixed bottom-16 left-1/2 transform -translate-x-1/2 z-50 bg-slate-900 text-white text-[11px] px-5 py-3 rounded-full shadow-lg font-bold items-center space-x-2 animate-bounce">
+        <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400"></i>
+        <span id="toast-text">Imesasishwa kikamilifu!</span>
+    </div>
+
+    <!-- FIREBASE AND SCRIPT MODULE CODES -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, updateDoc, onSnapshot, collection, query, orderBy, limit, addDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const appId = 'kavishe-app'; 
+        const firebaseConfig = {
+            apiKey: "AIzaSyBWaUOQd3H9M_N0PkZEdWzuoPLIZs4gUTA",
+            authDomain: "kavishe-app.firebaseapp.com",
+            projectId: "kavishe-app",
+            storageBucket: "kavishe-app.firebasestorage.app",
+            messagingSenderId: "80345785749",
+            appId: "1:80345785749:web:92998ef8bd9556ec77429c"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const auth = getAuth(app);
+
+        // State
+        window.appState = {
+            currentRole: 'user',
+            currentMonthSelected: 'Juni-2026',
+            treasurerActionType: 'funeral',
+            ledgerEntryType: 'income', // 'income' or 'expense'
+            pinSettings: {
+                mwenyekiti: "7711",
+                katibu: "7722",
+                mwekahazina: "7733"
+            },
+            pinResetRequest: {
+                active: false,
+                targetRole: '',
+                proposedPin: '',
+                approvals: []
+            },
+            members: [],
+            funerals: [],
+            finances: { income: [], expenses: [] },
+            paymentDetails: {
+                mpesa: "",
+                tigopesa: "",
+                airtelmoney: ""
+            }
+        };
+
+        async function startDataListeners() {
+            // Configuration & PINs & Constitution Snap
+            const configDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'config');
+            onSnapshot(configDocRef, (docSnap) => {
+                if (docSnap.exists()) {
+                    const data = docSnap.data();
+                    if (data.pins) window.appState.pinSettings = data.pins;
+                    if (data.paymentDetails) {
+                        window.appState.paymentDetails = data.paymentDetails;
+                        updatePaymentDetailsInputs();
+                    }
+                    if (data.constitution) {
+                        document.getElementById('inp-constitution-text').value = data.constitution;
+                    }
+                    if (data.pinResetRequest) {
+                        window.appState.pinResetRequest = data.pinResetRequest;
+                        handlePinResetRequestBanner();
+                    }
+                    // Config amounts
+                    document.getElementById('inp-config-reg').value = data.registrationFee || "0";
+                    document.getElementById('inp-config-monthly').value = data.monthlyFee || "10000";
+                }
+            });
+
+            // Funerals Snap
+            const funeralsDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'funerals', 'current');
+            onSnapshot(funeralsDocRef, (docSnap) => {
+                if (docSnap.exists()) {
+                    const data = docSnap.data();
+                    if (data.active) {
+                        window.appState.funerals = [data];
+                    } else {
+                        window.appState.funerals = [];
+                    }
+                }
+                renderTreasurerVerifyList();
+            });
+
+            // Finances Snap
+            const financesDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'finances', 'ledger');
+            onSnapshot(financesDocRef, (docSnap) => {
+                if (docSnap.exists()) {
+                    window.appState.finances = docSnap.data();
+                } else {
+                    setDoc(financesDocRef, { income: [], expenses: [] });
+                }
+                renderAdminFinanceList();
+            });
+
+            // Members list Snap
+            const membersDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'members', 'list');
+            onSnapshot(membersDocRef, (docSnap) => {
+                if (docSnap.exists()) {
+                    window.appState.members = docSnap.data().data || [];
+                }
+                renderTreasurerVerifyList();
+                renderChairMemberDeleteList();
+            });
+
+            // Private Leaders Chat Listener
+            const lChatCollRef = collection(db, 'artifacts', appId, 'public', 'data', 'leaders_chats');
+            const lChatQuery = query(lChatCollRef, orderBy('timestamp', 'asc'), limit(50));
+            onSnapshot(lChatQuery, (querySnap) => {
+                const container = document.getElementById('leaders-messages-container');
+                let messagesHTML = '';
+                const myRoleName = window.appState.currentRole;
+
+                querySnap.forEach((docSnap) => {
+                    const msg = docSnap.data();
+                    const isMyMsg = msg.senderRole === myRoleName;
+                    
+                    messagesHTML += `
+                        <div class="flex flex-col ${isMyMsg ? 'items-end' : 'items-start'} max-w-[90%] ${isMyMsg ? 'self-end' : 'self-start'}">
+                            <span class="text-[8px] text-slate-400 font-bold ml-1 mb-0.5">${msg.senderName} (${msg.senderRole.toUpperCase()})</span>
+                            <div class="p-2 rounded-xl text-xs" style="${isMyMsg ? 'background-color: #1e293b; color: #ffffff;' : 'background-color: #f1f5f9; color: #0f172a;'}">
+                                ${msg.text}
+                            </div>
+                        </div>
+                    `;
+                });
+                container.innerHTML = messagesHTML || `<p class="text-center text-[10px] text-slate-400 py-6">Hakuna maongezi ya siri ya viongozi bado.</p>`;
+                container.scrollTop = container.scrollHeight;
+            });
+        }
+
+        // LIVE CALL ACTIVATION (JITSI TRIGGER)
+        window.startLiveMeeting = async function() {
+            if (window.appState.currentRole !== 'katibu' && window.appState.currentRole !== 'mwenyekiti') return;
+            const subject = document.getElementById('inp-meeting-subject').value.trim();
+            if (!subject) {
+                showToast("Tafadhali ingiza agenda ya kikao!", false);
+                return;
+            }
+
+            const roomName = 'Msarikie_Live_' + Math.floor(100000 + Math.random() * 900000);
+
+            try {
+                const meetingDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'meetings', 'current');
+                await setDoc(meetingDocRef, {
+                    active: true,
+                    roomName,
+                    subject,
+                    hostRole: window.appState.currentRole,
+                    createdAt: new Date()
+                });
+                showToast("Kikao cha Live kimeanzishwa! Wanachama wote sasa wanaweza kujiunga.", true);
+            } catch (err) {
+                console.error(err);
+                showToast("Imeshindikana kuanzisha kikao.", false);
+            }
+        };
+
+        window.endLiveMeeting = async function() {
+            if (window.appState.currentRole !== 'katibu' && window.appState.currentRole !== 'mwenyekiti') return;
+            try {
+                const meetingDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'meetings', 'current');
+                await setDoc(meetingDocRef, { active: false });
+                showToast("Kikao cha Live kimefungwa kabisa.", true);
+            } catch (err) {
+                console.error(err);
+            }
+        };
+
+        // LEDGER FINANCE WORKFLOW
+        window.setLedgerEntryType = function(type) {
+            window.appState.ledgerEntryType = type;
+            const btnInc = document.getElementById('btn-ledger-type-income');
+            const btnExp = document.getElementById('btn-ledger-type-expense');
+
+            btnInc.className = "bg-slate-200 text-slate-800 p-1.5 rounded text-center";
+            btnExp.className = "bg-slate-200 text-slate-800 p-1.5 rounded text-center";
+
+            if (type === 'income') {
+                btnInc.className = "bg-blue-700 text-white p-1.5 rounded text-center";
+            } else {
+                btnExp.className = "bg-blue-700 text-white p-1.5 rounded text-center";
+            }
+        };
+
+        window.addFinanceLedgerEntry = async function() {
+            if (window.appState.currentRole !== 'mwekahazina') return;
+            const title = document.getElementById('inp-ledger-title').value.trim();
+            const amount = document.getElementById('inp-ledger-amount').value.trim();
+            const date = document.getElementById('inp-ledger-date').value;
+
+            if (!title || !amount || !date) {
+                showToast("Jaza habari zote za muamala!", false);
+                return;
+            }
+
+            try {
+                const ledgerRef = doc(db, 'artifacts', appId, 'public', 'data', 'finances', 'ledger');
+                const entry = {
+                    id: Date.now().toString(),
+                    title,
+                    amount,
+                    date
+                };
+
+                const currentLedger = { ...window.appState.finances };
+                if (window.appState.ledgerEntryType === 'income') {
+                    currentLedger.income = [entry, ...(currentLedger.income || [])];
+                } else {
+                    currentLedger.expenses = [entry, ...(currentLedger.expenses || [])];
+                }
+
+                await setDoc(ledgerRef, currentLedger);
+
+                document.getElementById('inp-ledger-title').value = '';
+                document.getElementById('inp-ledger-amount').value = '';
+                document.getElementById('inp-ledger-date').value = '';
+
+                showToast("Muamala umerekodiwa vizuri!", true);
+            } catch (err) {
+                console.error(err);
+                showToast("Imeshindikana kuhifadhi.", false);
+            }
+        };
+
+        window.deleteFinanceLedgerItem = async function(type, id) {
+            if (window.appState.currentRole !== 'mwekahazina') return;
+            if (!confirm("Futa kabisa muamala huu?")) return;
+
+            try {
+                const ledgerRef = doc(db, 'artifacts', appId, 'public', 'data', 'finances', 'ledger');
+                const currentLedger = { ...window.appState.finances };
+
+                if (type === 'income') {
+                    currentLedger.income = currentLedger.income.filter(item => item.id !== id);
+                } else {
+                    currentLedger.expenses = currentLedger.expenses.filter(item => item.id !== id);
+                }
+
+                await setDoc(ledgerRef, currentLedger);
+                showToast("Muamala umefutwa!", true);
+            } catch (err) {
+                console.error(err);
+            }
+        };
+
+        function renderAdminFinanceList() {
+            const container = document.getElementById('admin-finance-list');
+            const data = window.appState.finances;
+
+            const income = data.income || [];
+            const expenses = data.expenses || [];
+
+            const combined = [
+                ...income.map(i => ({ ...i, type: 'income' })),
+                ...expenses.map(e => ({ ...e, type: 'expense' }))
+            ].sort((a,b) => new Date(b.date) - new Date(a.date));
+
+            if (combined.length === 0) {
+                container.innerHTML = `<p class="text-center text-[10px] py-4 text-slate-400">Hakuna historia bado.</p>`;
+                return;
+            }
+
+            container.innerHTML = combined.map(item => `
+                <div class="p-2 flex items-center justify-between text-xs">
+                    <div>
+                        <span class="block font-bold text-slate-800">${item.title}</span>
+                        <span class="block text-[8px] text-slate-400">${item.type.toUpperCase()} - ${item.date}</span>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <span class="font-bold ${item.type === 'income' ? 'text-emerald-700' : 'text-red-600'}">
+                            TZS ${parseInt(item.amount).toLocaleString()}
+                        </span>
+                        <button onclick="deleteFinanceLedgerItem('${item.type}', '${item.id}')" class="text-red-500 hover:text-red-700"><i class="fa-solid fa-trash-can text-[10px]"></i></button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        window.saveCooperativeConfigFees = async function() {
+            if (window.appState.currentRole !== 'mwenyekiti') return;
+            const regVal = document.getElementById('inp-config-reg').value;
+            const monthlyVal = document.getElementById('inp-config-monthly').value;
+
+            try {
+                const configDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'config');
+                await updateDoc(configDocRef, {
+                    registrationFee: regVal,
+                    monthlyFee: monthlyVal
+                });
+                showToast("Viwango vya fedha vimesasishwa!", true);
+            } catch (err) {
+                console.error(err);
+                showToast("Imeshindikana kusasisha viwango.", false);
+            }
+        };
+
+        window.saveMeetingMinutes = async function() {
+            if (window.appState.currentRole !== 'katibu') return;
+            const title = document.getElementById('inp-min-title').value.trim();
+            const content = document.getElementById('inp-min-content').value.trim();
+            const date = document.getElementById('inp-min-date').value;
+
+            if (!title || !content || !date) {
+                showToast("Tafadhali jaza maelezo yote ya kikao!", false);
+                return;
+            }
+
+            try {
+                const minutesDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'minutes', 'list');
+                const newMin = {
+                    id: Date.now().toString(),
+                    title,
+                    content,
+                    date
+                };
+                
+                await setDoc(minutesDocRef, { data: [newMin, ...(window.appState.minutes || [])] });
+                
+                document.getElementById('inp-min-title').value = '';
+                document.getElementById('inp-min-content').value = '';
+                document.getElementById('inp-min-date').value = '';
+                showToast("Muhtasari wa kikao umehifadhiwa!", true);
+            } catch (err) {
+                console.error(err);
+                showToast("Imeshindikana kuhifadhi kikao.", false);
+            }
+        };
+
+        window.sendLeadersChatMessage = async function() {
+            const input = document.getElementById('leaders-chat-input');
+            const text = input.value.trim();
+            if (!text) return;
+
+            try {
+                const lChatCollRef = collection(db, 'artifacts', appId, 'public', 'data', 'leaders_chats');
+                await addDoc(lChatCollRef, {
+                    senderName: window.appState.currentRole.toUpperCase(),
+                    senderRole: window.appState.currentRole,
+                    text: text,
+                    timestamp: new Date()
+                });
+                input.value = '';
+            } catch (err) {
+                console.error(err);
+                showToast("Messeji haikutumwa.", false);
+            }
+        };
+
+        window.handleLeadersChatSubmit = function(e) {
+            if (e.key === 'Enter') {
+                sendLeadersChatMessage();
+            }
+        };
+
+        function updatePaymentDetailsInputs() {
+            document.getElementById('inp-pay-mpesa').value = window.appState.paymentDetails.mpesa || "";
+            document.getElementById('inp-pay-tigopesa').value = window.appState.paymentDetails.tigopesa || "";
+            document.getElementById('inp-pay-airtelmoney').value = window.appState.paymentDetails.airtelmoney || "";
+        }
+
+        function showToast(message, isSuccess = true) {
+            const toast = document.getElementById('toast-message');
+            const icon = document.getElementById('toast-icon');
+            const text = document.getElementById('toast-text');
+
+            text.innerText = message;
+            if (isSuccess) {
+                icon.className = "fa-solid fa-circle-check text-emerald-400";
+            } else {
+                icon.className = "fa-solid fa-triangle-exclamation text-amber-400";
+            }
+
+            toast.classList.remove('hidden');
+            toast.classList.add('flex');
+
+            setTimeout(() => {
+                toast.classList.remove('flex');
+                toast.classList.add('hidden');
+            }, 3500);
+        }
+
+        // Leader Login Gate
+        window.processLogin = function() {
+            const role = document.getElementById('login-role-select').value;
+            const pin = document.getElementById('login-pin-input').value;
+            const errorDiv = document.getElementById('login-error');
+
+            let verified = false;
+            if (role === 'mwenyekiti' && pin === window.appState.pinSettings.mwenyekiti) verified = true;
+            if (role === 'katibu' && pin === window.appState.pinSettings.katibu) verified = true;
+            if (role === 'mwekahazina' && pin === window.appState.pinSettings.mwekahazina) verified = true;
+
+            if (verified) {
+                window.appState.currentRole = role;
+                document.getElementById('login-gate').classList.add('hidden');
+                
+                const badge = document.getElementById('active-role-badge');
+                const badgeText = document.getElementById('active-role-text');
+                badgeText.innerText = role.toUpperCase();
+                badge.classList.remove('hidden');
+                badge.classList.add('flex');
+
+                document.getElementById('btn-logout').classList.remove('hidden');
+
+                const workspace = document.getElementById('section-admin-panels');
+                workspace.classList.remove('hidden');
+
+                document.getElementById('panel-mwenyekiti').classList.add('hidden');
+                document.getElementById('panel-katibu').classList.add('hidden');
+                document.getElementById('panel-mwekahazina').classList.add('hidden');
+
+                if (role === 'mwenyekiti') {
+                    document.getElementById('panel-mwenyekiti').classList.remove('hidden');
+                } else if (role === 'katibu') {
+                    document.getElementById('panel-katibu').classList.remove('hidden');
+                } else if (role === 'mwekahazina') {
+                    document.getElementById('panel-mwekahazina').classList.remove('hidden');
+                    setTreasurerActionType('funeral'); 
+                }
+
+                handlePinResetRequestBanner();
+                showToast(`Jopo la ${role.toUpperCase()} limefunguliwa`, true);
+            } else {
+                errorDiv.classList.remove('hidden');
+            }
+        };
+
+        window.logoutAdmin = function() {
+            window.appState.currentRole = 'user';
+            document.getElementById('active-role-badge').classList.add('hidden');
+            document.getElementById('btn-logout').classList.add('hidden');
+            document.getElementById('login-gate').classList.remove('hidden');
+            document.getElementById('login-pin-input').value = "";
+            document.getElementById('login-error').classList.add('hidden');
+
+            document.getElementById('section-admin-panels').classList.add('hidden');
+            document.getElementById('pin-approval-banner').classList.add('hidden');
+
+            showToast("Umetoka kwenye jopo!", true);
+        };
+
+        // MWENYEKITI FUNCTIONS
+        window.saveChairmanAnnouncement = async function() {
+            if (window.appState.currentRole !== 'mwenyekiti') return;
+            const text = document.getElementById('inp-chair-announcement').value;
+            if (!text.trim()) {
+                showToast("Andika tamko la dharura!", false);
+                return;
+            }
+
+            try {
+                const announceRef = doc(db, 'artifacts', appId, 'public', 'data', 'announcements', 'chairman');
+                const today = new Date().toLocaleDateString('sw-TZ', { day: 'numeric', month: 'short' });
+                await setDoc(announceRef, { text, date: today });
+                showToast("Tamko limetolewa kikamilifu!", true);
+            } catch (err) {
+                console.error(err);
+                showToast("Inashindikana kwa sasa.", false);
+            }
+        };
+
+        window.clearChairmanAnnouncement = async function() {
+            if (window.appState.currentRole !== 'mwenyekiti') return;
+            try {
+                const announceRef = doc(db, 'artifacts', appId, 'public', 'data', 'announcements', 'chairman');
+                await setDoc(announceRef, { text: "", date: "" });
+                document.getElementById('inp-chair-announcement').value = "";
+                showToast("Tamko limefutwa kabisa!", true);
+            } catch (err) {
+                console.error(err);
+            }
+        };
+
+        window.saveConstitution = async function() {
+            if (window.appState.currentRole !== 'mwenyekiti') return;
+            const text = document.getElementById('inp-constitution-text').value;
+
+            try {
+                const settingsRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'config');
+                await updateDoc(settingsRef, { constitution: text });
+                showToast("Katiba imehifadhiwa!", true);
+            } catch (err) {
+                console.error(err);
+            }
+        };
+
+        window.clearConstitution = async function() {
+            if (window.appState.currentRole !== 'mwenyekiti') return;
+            if (!confirm("Uhakika wa kufuta katiba yote?")) return;
+            try {
+                const settingsRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'config');
+                await updateDoc(settingsRef, { constitution: "" });
+                document.getElementById('inp-constitution-text').value = "";
+                showToast("Katiba imefutwa!", true);
+            } catch (err) {
+                console.error(err);
+            }
+        };
+
+        window.deleteMemberMaster = async function(memberId) {
+            if (window.appState.currentRole !== 'mwenyekiti') return;
+            if (!confirm("Futa kabisa mwanachama huyu kwenye kikundi?")) return;
+
+            try {
+                const updatedList = window.appState.members.filter(m => m.id !== memberId);
+                const membersDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'members', 'list');
+                await setDoc(membersDocRef, { data: updatedList });
+                showToast("Mwanachama amefutwa!", true);
+            } catch (err) {
+                console.error(err);
+            }
+        };
+
+        window.renderChairMemberDeleteList = function() {
+            const container = document.getElementById('chair-member-delete-list');
+            const list = window.appState.members;
+
+            if (list.length === 0) {
+                container.innerHTML = `<p class="text-center text-[11px] py-4 text-slate-400">Hakuna wanachama.</p>`;
+                return;
+            }
+
+            const sortedList = [...list].sort((a, b) => a.name.localeCompare(b.name));
+
+            container.innerHTML = sortedList.map(m => `
+                <div class="p-2 flex items-center justify-between">
+                    <span class="text-xs font-semibold text-slate-800">${m.name}</span>
+                    <button onclick="window.deleteMemberMaster('${m.id}')" class="bg-red-600 hover:bg-red-700 text-white text-[10px] px-2.5 py-1 rounded transition font-bold">
+                        <i class="fa-solid fa-user-slash mr-1"></i> Futa
+                    </button>
+                </div>
+            `).join('');
+        };
+
+        // COOPERATIVE PIN RESET MECHANISM
+        function handlePinResetRequestBanner() {
+            const req = window.appState.pinResetRequest;
+            const banner = document.getElementById('pin-approval-banner');
+            const targetSpan = document.getElementById('reset-target-role');
+            const myRole = window.appState.currentRole;
+            
+            if (req && req.active && myRole !== 'user' && myRole !== 'mwenyekiti' && myRole !== req.targetRole && !req.approvals.includes(myRole)) {
+                targetSpan.innerText = req.targetRole.toUpperCase();
+                banner.classList.remove('hidden');
+                banner.classList.add('flex');
+            } else {
+                banner.classList.add('hidden');
+                banner.classList.remove('flex');
+            }
+        }
+
+        window.sendLeaderPINResetRequest = async function() {
+            if (window.appState.currentRole !== 'mwenyekiti') return;
+            const targetRole = document.getElementById('pin-request-target-role').value;
+            const proposedPin = document.getElementById('pin-request-new-value').value;
+
+            if (!proposedPin || proposedPin.trim() === '') {
+                showToast("Weka PIN mpya inayopendekezwa!", false);
+                return;
+            }
+
+            try {
+                const configDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'config');
+                await updateDoc(configDocRef, {
+                    pinResetRequest: {
+                        active: true,
+                        targetRole,
+                        proposedPin,
+                        requestedBy: 'mwenyekiti',
+                        approvals: []
+                    }
+                });
+                document.getElementById('pin-request-new-value').value = "";
+                showToast("Ombi limetumwa! Subiri kiongozi mwingine athibitishe sasa.", true);
+            } catch (err) {
+                console.error(err);
+            }
+        };
+
+        window.approvePinChange = async function() {
+            const myRole = window.appState.currentRole;
+            const req = window.appState.pinResetRequest;
+            
+            if (myRole === 'user' || myRole === 'mwenyekiti' || myRole === req.targetRole) {
+                showToast("Hauruhusiwi kuidhinisha mabadiliko haya ya PIN!", false);
+                return;
+            }
+
+            try {
+                const configDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'config');
+                
+                const newPins = { ...window.appState.pinSettings };
+                newPins[req.targetRole] = req.proposedPin;
+
+                await updateDoc(configDocRef, {
+                    pins: newPins,
+                    pinResetRequest: {
+                        active: false,
+                        targetRole: '',
+                        proposedPin: '',
+                        approvals: []
+                    }
+                });
+                showToast(`PIN mpya ya ${req.targetRole.toUpperCase()} imepitishwa!`, true);
+            } catch (err) {
+                console.error(err);
+            }
+        };
+
+        window.rejectPinChange = async function() {
+            const myRole = window.appState.currentRole;
+            if (myRole === 'user' || myRole === 'mwenyekiti') return;
+
+            try {
+                const configDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'config');
+                await updateDoc(configDocRef, {
+                    pinResetRequest: {
+                        active: false,
+                        targetRole: '',
+                        proposedPin: '',
+                        approvals: []
+                    }
+                });
+                showToast("Ombi limekataliwa!", true);
+            } catch (err) {
+                console.error(err);
+            }
+        };
+
+        window.updateLeaderOwnPIN = async function(role, inputFieldId) {
+            const enteredPin = document.getElementById(inputFieldId).value;
+            if (!enteredPin || enteredPin.trim() === '') {
+                showToast("Weka PIN thabiti!", false);
+                return;
+            }
+
+            try {
+                const settingsRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'config');
+                const updatedPins = { ...window.appState.pinSettings };
+                updatedPins[role] = enteredPin;
+                
+                await updateDoc(settingsRef, { pins: updatedPins });
+                document.getElementById(inputFieldId).value = "";
+                showToast("PIN yako imesasishwa!", true);
+            } catch (err) {
+                console.error(err);
+            }
+        };
+
+        // KATIBU FUNCTIONS
+        window.publishNewFuneral = async function() {
+            if (window.appState.currentRole !== 'katibu') return;
+            const member = document.getElementById('inp-fun-member').value;
+            const deceased = document.getElementById('inp-fun-deceased').value;
+            const location = document.getElementById('inp-fun-location').value;
+            const amount = document.getElementById('inp-fun-contribution').value;
+            const date = document.getElementById('inp-fun-date').value;
+
+            if (!member || !deceased || !location || !amount || !date) {
+                showToast("Jaza nafasi zote kikamilifu!", false);
+                return;
+            }
+
+            try {
+                const funeralRef = doc(db, 'artifacts', appId, 'public', 'data', 'funerals', 'current');
+                const funeralId = Date.now().toString();
+                await setDoc(funeralRef, {
+                    id: funeralId,
+                    active: true,
+                    memberWhoLost: member,
+                    relationship: deceased,
+                    location,
+                    contributionAmount: amount,
+                    date
+                });
+
+                const updatedMembers = window.appState.members.map(m => {
+                    return {
+                        ...m,
+                        contributions: {
+                            ...m.contributions,
+                            [funeralId]: false
+                        }
+                    };
+                });
+                const membersDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'members', 'list');
+                await setDoc(membersDocRef, { data: updatedMembers });
+
+                document.getElementById('inp-fun-member').value = "";
+                document.getElementById('inp-fun-deceased').value = "";
+                document.getElementById('inp-fun-location').value = "";
+                document.getElementById('inp-fun-contribution').value = "";
+                document.getElementById('inp-fun-date').value = "";
+
+                showToast("Dharura ya msiba imetangazwa!", true);
+            } catch (err) {
+                console.error(err);
+            }
+        };
+
+        window.archiveCurrentFuneral = async function() {
+            if (window.appState.currentRole !== 'katibu') return;
+            try {
+                const funeralRef = doc(db, 'artifacts', appId, 'public', 'data', 'funerals', 'current');
+                await setDoc(funeralRef, { active: false });
+                showToast("Msiba umewekwa kwenye kumbukumbu!", true);
+            } catch (err) {
+                console.error(err);
+            }
+        };
+
+        window.deleteFuneralMaster = async function() {
+            if (window.appState.currentRole !== 'katibu') return;
+            if (!confirm("Futa dharura hii?")) return;
+            try {
+                const funeralRef = doc(db, 'artifacts', appId, 'public', 'data', 'funerals', 'current');
+                await setDoc(funeralRef, { active: false });
+                showToast("Msiba umefutwa!", true);
+            } catch (err) {
+                console.error(err);
+            }
+        };
+
+        window.registerNewMember = async function() {
+            if (window.appState.currentRole !== 'katibu') return;
+            const name = document.getElementById('inp-mem-name').value;
+            const phone = document.getElementById('inp-mem-phone').value;
+
+            if (!name || !phone) {
+                showToast("Jaza jina na namba!", false);
+                return;
+            }
+
+            try {
+                const newMember = {
+                    id: Date.now().toString(),
+                    name,
+                    phone: phone.trim(),
+                    contributions: {},
+                    monthlyFunds: {},
+                    personalPin: "", 
+                    photo: ""
+                };
+
+                const updatedList = [...window.appState.members, newMember];
+                const membersDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'members', 'list');
+                await setDoc(membersDocRef, { data: updatedList });
+
+                document.getElementById('inp-mem-name').value = "";
+                document.getElementById('inp-mem-phone').value = "";
+                showToast(`${name} amesajiliwa!`, true);
+            } catch (err) {
+                console.error(err);
+            }
+        };
+
+        // MWEKA HAZINA FUNCTIONS
+        window.setTreasurerActionType = function(type) {
+            window.appState.treasurerActionType = type;
+            const btnFun = document.getElementById('btn-treasurer-mode-funeral');
+            const btnMon = document.getElementById('btn-treasurer-mode-monthly');
+            const btnReg = document.getElementById('btn-treasurer-mode-registration');
+            const monthSelect = document.getElementById('treasurer-monthly-picker-container');
+
+            btnFun.className = "bg-slate-200 text-slate-800 p-1.5 rounded text-center";
+            btnMon.className = "bg-slate-200 text-slate-800 p-1.5 rounded text-center";
+            btnReg.className = "bg-slate-200 text-slate-800 p-1.5 rounded text-center";
+            monthSelect.classList.add('hidden');
+
+            if (type === 'funeral') {
+                btnFun.className = "bg-blue-700 text-white p-1.5 rounded text-center";
+            } else if (type === 'monthly') {
+                btnMon.className = "bg-blue-700 text-white p-1.5 rounded text-center";
+                monthSelect.classList.remove('hidden');
+            } else if (type === 'registration') {
+                btnReg.className = "bg-blue-700 text-white p-1.5 rounded text-center";
+            }
+            renderTreasurerVerifyList();
+        };
+
+        window.loadMonthlyPickerValue = function() {
+            const picker = document.getElementById('monthly-picker').value;
+            window.appState.currentMonthSelected = picker;
+            renderTreasurerVerifyList();
+        };
+
+        window.renderTreasurerVerifyList = function() {
+            const container = document.getElementById('treasurer-verify-list');
+            const list = window.appState.members;
+            const type = window.appState.treasurerActionType;
+
+            if (list.length === 0) {
+                container.innerHTML = `<p class="text-center text-xs py-4 text-slate-400">Hakuna wanachama kwenye daftari.</p>`;
+                return;
+            }
+
+            const sortedList = [...list].sort((a, b) => a.name.localeCompare(b.name));
+
+            if (type === 'funeral') {
+                const activeFuneral = window.appState.funerals[0];
+                if (!activeFuneral) {
+                    container.innerHTML = `<p class="text-center text-xs py-4 text-slate-400">Hakuna msiba uliotangazwa.</p>`;
+                    return;
+                }
+                const funeralId = activeFuneral.id;
+
+                container.innerHTML = sortedList.map(m => {
+                    const paid = m.contributions?.[funeralId] || false;
+                    return `
+                        <div onclick="toggleMemberPayment('${m.id}', 'funeral')" class="p-2.5 flex items-center justify-between hover:bg-slate-50 cursor-pointer">
+                            <span class="text-xs font-semibold text-slate-700">${m.name}</span>
+                            <div>
+                                ${paid ? 
+                                    `<span class="bg-emerald-600 text-white font-extrabold text-[8px] px-2 py-0.5 rounded"><i class="fa-solid fa-check"></i> AMELIPA</span>` : 
+                                    `<span class="bg-slate-300 text-slate-600 font-bold text-[8px] px-2 py-0.5 rounded">BADO</span>`
+                                }
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            } else if (type === 'monthly') {
+                const month = window.appState.currentMonthSelected;
+                container.innerHTML = sortedList.map(m => {
+                    const paid = m.monthlyFunds?.[month] || false;
+                    return `
+                        <div onclick="toggleMemberPayment('${m.id}', 'monthly')" class="p-2.5 flex items-center justify-between hover:bg-slate-50 cursor-pointer">
+                            <span class="text-xs font-semibold text-slate-700">${m.name}</span>
+                            <div>
+                                ${paid ? 
+                                    `<span class="bg-emerald-600 text-white font-extrabold text-[8px] px-2 py-0.5 rounded"><i class="fa-solid fa-check"></i> AMELIPA</span>` : 
+                                    `<span class="bg-slate-300 text-slate-600 font-bold text-[8px] px-2 py-0.5 rounded">BADO</span>`
+                                }
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            } else if (type === 'registration') {
+                container.innerHTML = sortedList.map(m => {
+                    const paid = m.monthlyFunds?.['Kujiandikisha'] || false;
+                    return `
+                        <div onclick="toggleMemberPayment('${m.id}', 'registration')" class="p-2.5 flex items-center justify-between hover:bg-slate-50 cursor-pointer">
+                            <span class="text-xs font-semibold text-slate-700">${m.name}</span>
+                            <div>
+                                ${paid ? 
+                                    `<span class="bg-emerald-600 text-white font-extrabold text-[8px] px-2 py-0.5 rounded"><i class="fa-solid fa-check"></i> AMELIPA</span>` : 
+                                    `<span class="bg-slate-300 text-slate-600 font-bold text-[8px] px-2 py-0.5 rounded">BADO</span>`
+                                }
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        };
+
+        window.toggleMemberPayment = async function(memberId, mode) {
+            if (window.appState.currentRole !== 'mwekahazina') return;
+
+            try {
+                let updatedList;
+                if (mode === 'funeral') {
+                    const activeFuneral = window.appState.funerals[0];
+                    if (!activeFuneral) return;
+                    const funeralId = activeFuneral.id;
+                    
+                    updatedList = window.appState.members.map(m => {
+                        if (m.id === memberId) {
+                            const status = m.contributions?.[funeralId] || false;
+                            return {
+                                ...m,
+                                contributions: { ...m.contributions, [funeralId]: !status }
+                            };
+                        }
+                        return m;
+                    });
+                } else if (mode === 'monthly') {
+                    const month = window.appState.currentMonthSelected;
+                    updatedList = window.appState.members.map(m => {
+                        if (m.id === memberId) {
+                            const status = m.monthlyFunds?.[month] || false;
+                            return {
+                                ...m,
+                                monthlyFunds: { ...m.monthlyFunds, [month]: !status }
+                            };
+                        }
+                        return m;
+                    });
+                } else if (mode === 'registration') {
+                    updatedList = window.appState.members.map(m => {
+                        if (m.id === memberId) {
+                            const status = m.monthlyFunds?.['Kujiandikisha'] || false;
+                            return {
+                                ...m,
+                                monthlyFunds: { ...m.monthlyFunds, 'Kujiandikisha': !status }
+                            };
+                        }
+                        return m;
+                    });
+                }
+
+                const membersDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'members', 'list');
+                await setDoc(membersDocRef, { data: updatedList });
+                showToast("Malipo yamesasishwa!", true);
+            } catch (err) {
+                console.error(err);
+            }
+        };
+
+        window.updatePaymentDetails = async function() {
+            if (window.appState.currentRole !== 'mwekahazina') return;
+            const mpesa = document.getElementById('inp-pay-mpesa').value;
+            const tigo = document.getElementById('inp-pay-tigopesa').value;
+            const airtel = document.getElementById('inp-pay-airtelmoney').value;
+
+            try {
+                const settingsRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'config');
+                await updateDoc(settingsRef, {
+                    paymentDetails: { mpesa, tigopesa: tigo, airtelmoney: airtel }
+                });
+                showToast("Namba za malipo zimesasishwa!", true);
+            } catch (err) {
+                console.error(err);
+            }
+        };
+
+        window.clearPaymentDetails = async function() {
+            if (window.appState.currentRole !== 'mwekahazina') return;
+            if (!confirm("Futa namba zote za malipo?")) return;
+            try {
+                const settingsRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'config');
+                await updateDoc(settingsRef, {
+                    paymentDetails: { mpesa: "Bado haijawekwa", tigopesa: "Bado haijawekwa", airtelmoney: "Bado haijawekwa" }
+                });
+                showToast("Namba zimefutwa!", true);
+            } catch (err) {
+                console.error(err);
+            }
+        };
+
+        window.onload = async function() {
+            try {
+                await signInAnonymously(auth);
+                startDataListeners();
+            } catch (err) {
+                console.error("Auth Error", err);
+            }
+        };
+    </script>
+</body>
+</html>
